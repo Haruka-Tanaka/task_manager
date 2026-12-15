@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fff8ee">
 <title>仕事タスク</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="assets/icons/icon-192.png">
 <style>
 :root{--ink:#4a2a2c;--soft:#8d6a68;--pink:#f8627f;--pale:#ffd9df;--cream:#fff8ee}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -17,15 +17,15 @@ button:active{transform:scale(.95)}
 #app{position:relative;height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;background:var(--cream);overflow:hidden}
 .fr{position:relative;isolation:isolate}
 .fr::before{content:"";position:absolute;inset:0;z-index:-1;border-style:solid;border-color:transparent}
-.card::before{border-width:22px;border-image:url(card.webp) 170 fill/22px stretch}
-.bubble::before{border-width:57px 64px 61px 68px;border-image:url(bubble.webp) 270 300 285 320 fill/57px 64px 61px 68px stretch}
+.card::before{border-width:22px;border-image:url(assets/ui/card.webp) 170 fill/22px stretch}
+.bubble::before{border-width:57px 64px 61px 68px;border-image:url(assets/ui/bubble.webp) 270 300 285 320 fill/57px 64px 61px 68px stretch}
 .btn{height:52px;min-width:150px;border-style:solid;border-color:transparent;border-width:0 26px 0 52px;background:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:16px}
-.btn.pink{border-image:url(btn_pink.webp) 0 110 0 220 fill/0 26px 0 52px stretch;color:#fff;text-shadow:0 1px 2px #b3334f}
-.btn.white{border-image:url(btn_white.webp) 0 110 0 220 fill/0 26px 0 52px stretch}
+.btn.pink{border-image:url(assets/ui/btn_pink.webp) 0 110 0 220 fill/0 26px 0 52px stretch;color:#fff;text-shadow:0 1px 2px #b3334f}
+.btn.white{border-image:url(assets/ui/btn_white.webp) 0 110 0 220 fill/0 26px 0 52px stretch}
 .btn span{margin-left:-20px}
 header{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:3px solid var(--pale);gap:8px}
 .who{display:flex;align-items:center}
-.who .face{width:46px;height:46px;border-radius:50%;border:3px solid #f0cf9e;background:#ffe3e6 url(o1_3.webp) center 12%/190%;position:relative;z-index:1}
+.who .face{width:46px;height:46px;border-radius:50%;border:3px solid #f0cf9e;background:#ffe3e6 url(assets/chara/o1_3.webp) center 12%/190%;position:relative;z-index:1}
 .who .date{background:#fff;border:2px solid #f3d6c4;border-radius:0 99px 99px 0;padding:5px 14px 5px 18px;margin-left:-10px;font-size:15px;white-space:nowrap}
 .hearts{display:flex;gap:2px}.hearts img{width:26px}
 main{flex:1;position:relative;overflow:hidden;min-height:0}
@@ -107,14 +107,14 @@ input[type=text],input[type=date],input[type=url]{width:100%;height:44px;border:
   <main>
     <section id="home">
       <div id="bgfx"></div>
-      <img id="chara" alt="キャラクター" src="o1_1.webp">
+      <img id="chara" alt="キャラクター" src="assets/chara/o1_1.webp">
       <span class="spark" style="left:9%;top:44%">✦</span><span class="spark" style="right:12%;top:30%;animation-delay:1s">✧</span><span class="spark" style="right:6%;top:58%;animation-delay:2s">✦</span>
       <div id="clock" class="fr card"></div>
       <div id="count" class="fr card"></div>
-      <button class="side" style="left:10px;top:90px" data-go="new"><img src="i_add.webp" alt="">追加</button>
+      <button class="side" style="left:10px;top:90px" data-go="new"><img src="assets/icons/i_add.webp" alt="">追加</button>
       <button class="side" style="left:10px;top:178px" id="dress"><span class="round" id="dressface"></span>きせかえ</button>
-      <button class="side" style="right:10px;top:178px" data-go="refresh"><img src="i_refresh.webp" alt="">更新</button>
-      <button class="side" style="right:10px;top:90px" data-go="tasks" id="alert"><img src="i_bell.webp" alt="">期限切れ<span class="badge"></span></button>
+      <button class="side" style="right:10px;top:178px" data-go="refresh"><img src="assets/icons/i_refresh.webp" alt="">更新</button>
+      <button class="side" style="right:10px;top:90px" data-go="tasks" id="alert"><img src="assets/icons/i_bell.webp" alt="">期限切れ<span class="badge"></span></button>
       <div id="talk" class="fr bubble">
         <span class="name">パートナー</span>
         <div id="line"></div>
@@ -125,10 +125,10 @@ input[type=text],input[type=date],input[type=url]{width:100%;height:44px;border:
     <section id="settings" class="page" hidden></section>
   </main>
   <nav>
-    <button data-go="home"><img src="i_home.webp" alt="">ホーム</button>
-    <button data-go="tasks"><img src="i_tasks.webp" alt="">タスク<span class="badge" id="navbadge" hidden></span></button>
-    <button data-go="calendar"><img src="i_calendar.webp" alt="">カレンダー</button>
-    <button data-go="settings"><img src="i_settings.webp" alt="">設定</button>
+    <button data-go="home"><img src="assets/icons/i_home.webp" alt="">ホーム</button>
+    <button data-go="tasks"><img src="assets/icons/i_tasks.webp" alt="">タスク<span class="badge" id="navbadge" hidden></span></button>
+    <button data-go="calendar"><img src="assets/icons/i_calendar.webp" alt="">カレンダー</button>
+    <button data-go="settings"><img src="assets/icons/i_settings.webp" alt="">設定</button>
   </nav>
   <div id="sheet" hidden></div>
   <div id="toast" hidden></div>
@@ -153,7 +153,7 @@ if (![1, 2, 3].includes(outfit)) outfit = 1;
 const BGS = { heart: 'ハート', ribbon: 'リボン', check: 'チェック', plain: 'シンプル', room: '部屋', snow: '雪の街', park: '公園', bar: 'バー' };
 const PICTURES = ['room', 'snow', 'park', 'bar'];
 let backdrop = load('backdrop', 'heart');
-const bgImage = (k, thumb) => k === 'plain' ? 'none' : PICTURES.includes(k) ? `url(${thumb ? 'th' : 'bg'}_${k}.webp)` : `url(pat_${k}.svg)`;
+const bgImage = (k, thumb) => k === 'plain' ? 'none' : PICTURES.includes(k) ? `url(assets/bg/${thumb ? 'th' : 'bg'}_${k}.webp)` : `url(assets/bg/pat_${k}.svg)`;
 let view = 'home', month = new Date(), picked = ymd(new Date()), talk = 0, pending = 0, queue = Promise.resolve();
 
 function demoItems() {
@@ -211,7 +211,7 @@ function pose() {
 }
 function openWardrobe() {
   const sheet = $('#sheet');
-  sheet.innerHTML = `<div class="fr card panel"><h3>きせかえ</h3><div class="outfits">${OUTFITS.map((name, n) => `<button class="${outfit === n+1 ? 'on' : ''}" data-outfit="${n+1}"><img src="o${n+1}_1.webp" alt="">${name}</button>`).join('')}</div>
+  sheet.innerHTML = `<div class="fr card panel"><h3>きせかえ</h3><div class="outfits">${OUTFITS.map((name, n) => `<button class="${outfit === n+1 ? 'on' : ''}" data-outfit="${n+1}"><img src="assets/chara/o${n+1}_1.webp" alt="">${name}</button>`).join('')}</div>
     <h3 style="margin:14px 0 10px">はいけい</h3><div class="bgs">${Object.entries(BGS).map(([k, name]) => `<button class="${backdrop === k ? 'on' : ''} ${PICTURES.includes(k) ? 'pic' : ''}" data-bg="${k}" style="background-image:${bgImage(k, true)}">${name}</button>`).join('')}</div></div>`;
   sheet.hidden = false;
 }
@@ -222,7 +222,7 @@ function row(i) {
   const days = i.due ? Math.round((new Date(i.due) - new Date(t)) / 864e5) : null;
   const tag = i.done ? '完了' : days === null ? '日付なし' : late ? '期限切れ' : days === 0 ? '今日' : days === 1 ? '明日' : `${+i.due.slice(5,7)}/${+i.due.slice(8)}`;
   return `<div class="fr card task ${late?'late':''} ${i.done?'done':''}">
-    <button class="ck" data-check="${esc(i.id)}" aria-label="${i.done?'未完了に戻す':'完了にする'}"><img src="${i.done?'check_on':'check_off'}.webp" alt=""></button>
+    <button class="ck" data-check="${esc(i.id)}" aria-label="${i.done?'未完了に戻す':'完了にする'}"><img src="assets/ui/${i.done?'check_on':'check_off'}.webp" alt=""></button>
     <button class="tx" data-edit="${esc(i.id)}"><span class="t">${esc(i.title)}</span><span class="p">${esc(i.project)}</span></button>
     <span class="tag ${late?'late':!i.done&&days===0?'today':''}">${tag}</span></div>`;
 }
@@ -230,7 +230,7 @@ function renderHome() {
   const s = summary();
   $('#count').innerHTML = `<div class="row">今日のタスク<b>${s.done}/${s.total}</b></div><div class="bar"><i style="width:${s.total?s.done/s.total*100:0}%"></i></div>`;
   const a = $('#alert'); a.hidden = !s.late; a.querySelector('.badge').textContent = s.late;
-  const file = `o${outfit}_${pose()}.webp`;
+  const file = `assets/chara/o${outfit}_${pose()}.webp`;
   const k = BGS[backdrop] ? backdrop : 'heart';
   const fx = $('#bgfx'), pic = PICTURES.includes(k);
   fx.hidden = k === 'plain';
@@ -239,7 +239,7 @@ function renderHome() {
   fx.style.backgroundPosition = pic ? 'center' : '';
   fx.style.inset = pic ? '0' : '';
   fx.style.animation = pic ? 'none' : '';
-  $('#dressface').style.backgroundImage = `url(o${outfit % 3 + 1}_3.webp)`;
+  $('#dressface').style.backgroundImage = `url(assets/chara/o${outfit % 3 + 1}_3.webp)`;
   if (!$('#chara').src.endsWith(file)) $('#chara').src = file;
   const l = lines(); $('#line').textContent = l[talk % l.length];
 }
@@ -277,9 +277,9 @@ function render() {
   $('#date').textContent = `${now.getMonth()+1}月${now.getDate()}日 (${WD[now.getDay()]})`;
   $('#clock').textContent = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
   const s = summary(), full = s.total ? Math.floor(s.done / s.total * 5) : 5;
-  $('#hearts').innerHTML = Array.from({length:5}, (_, i) => `<img src="${i<full?'heart_on':'heart_off'}.webp" alt="">`).join('');
+  $('#hearts').innerHTML = Array.from({length:5}, (_, i) => `<img src="assets/ui/${i<full?'heart_on':'heart_off'}.webp" alt="">`).join('');
   $('#hearts').setAttribute('aria-label', `今日の進み ${s.done}/${s.total}`);
-  $('.face').style.backgroundImage = `url(o${outfit}_3.webp)`;
+  $('.face').style.backgroundImage = `url(assets/chara/o${outfit}_3.webp)`;
   const b = $('#navbadge'); b.hidden = !s.late; b.textContent = s.late;
   ['home','tasks','calendar','settings'].forEach(v => $('#'+v).hidden = v !== view);
   document.querySelectorAll('nav button').forEach(n => n.classList.toggle('on', n.dataset.go === view));
