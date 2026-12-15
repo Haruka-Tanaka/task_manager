@@ -179,11 +179,31 @@ function renderChrome() {
   for (const sel of ['#dressface', '#wdressface']) $(sel).style.backgroundImage = `url(assets/chara/o${outfit % 3 + 1}_3.webp)`;
   const b = $('#navbadge'); b.hidden = !s.late; b.textContent = s.late;
 }
-function setChara(sel) {
-  const file = `assets/chara/o${outfit}_${pose()}.webp`;
-  if ($(sel).getAttribute('src') !== file) $(sel).src = file;
+/* キャラの動き: まばたき・口パクの差分画像があるポーズだけで動く(なければ静止画のまま) */
+const SUFFIX = ['blink', 'm1', 'm2'], loaded = {};
+const baseFile = () => `assets/chara/o${outfit}_${pose()}`;
+function preload() {
+  SUFFIX.forEach(x => { const f = `${baseFile()}_${x}.webp`; if (f in loaded) return; loaded[f] = false; const im = new Image(); im.onload = () => loaded[f] = true; im.src = f; });
 }
+let frame = '';
+function setChara(sel) {
+  preload();
+  const f = frame && loaded[`${baseFile()}_${frame}.webp`] ? `${baseFile()}_${frame}.webp` : `${baseFile()}.webp`;
+  if ($(sel).getAttribute('src') !== f) $(sel).src = f;
+}
+const still = () => ['#chara', '#wchara'].forEach(setChara);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+function play(seq, ms) {
+  if (reduced.matches || document.hidden) return;
+  const my = playing = {}; let n = 0;
+  (function step() { if (playing !== my) return; frame = seq[n++] ?? ''; still(); if (n <= seq.length) setTimeout(step, ms); else playing = null; })();
+}
+let playing = null;
+const blink = () => { if (!playing) play(['blink', ''], 160); setTimeout(blink, 3000 + Math.random() * 3500); };
+const speak = () => play(['m1', 'm2', 'm1', 'm2', 'm1', '', 'm1', 'm2', 'm1', ''], 130);
 const sayLine = () => { const l = lines(); return l[talk % l.length]; };
+let lastLine = null;
+function noteLine(text) { if (lastLine !== null && lastLine !== text) speak(); lastLine = text; }
 function renderHome() {
   const s = summary(), now = new Date();
   $('#clock').textContent = hm(now).padStart(5, '0');
@@ -195,13 +215,13 @@ function renderHome() {
   fx.hidden = k === 'plain';
   Object.assign(fx.style, { backgroundImage: bgImage(k), backgroundSize: pic ? 'cover' : '', backgroundPosition: pic ? 'center' : '', inset: pic ? '0' : '', animation: pic ? 'none' : '' });
   setChara('#chara');
-  $('#line').textContent = sayLine();
+  { const t = sayLine(); $('#line').textContent = t; noteLine(t); }
 }
 function renderWide() {
   const s = summary(), now = new Date();
   setChara('#wchara');
   put('#wclock', `${now.getMonth() + 1}月${now.getDate()}日 (${WD[now.getDay()]})<b>${hm(now).padStart(5, '0')}</b>`);
-  $('#wline').textContent = sayLine();
+  { const t = sayLine(); $('#wline').textContent = t; noteLine(t); }
   put('#wstat', [s.late ? `<button class="alert" data-go="tasks">期限切れ ${s.late}件</button>` : '', s.review ? `<button data-go="tasks">レビュー待ち ${s.review}件</button>` : ''].join(''));
   $('#wdate').textContent = `${md(today())} (${WD[now.getDay()]})`;
   put('#wevents', eventsOn(today()).map(e => `<button class="wev ${e.work && e.work.mine ? 'mine' : ''} ${isPast(e) ? 'past' : ''}" data-event="${eventRef(e)}"><small>${timeText(e)}${e.work ? (e.work.mine ? ' ・ 自分の作業' : ' ・ 作業') : ''}</small>${esc(e.title)}</button>`).join('') || '<p class="empty">今日の予定はありません</p>');
@@ -429,5 +449,5 @@ setInterval(() => { if (!document.hidden) render(); }, 15000);
 setInterval(() => { if (!document.hidden) refresh(); }, 5 * 60000);
 
 if (!connected() && !demo) view = 'settings';
-layout(); render(); refresh();
+layout(); render(); refresh(); setTimeout(blink, 2500);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
