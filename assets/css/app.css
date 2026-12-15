@@ -28,8 +28,12 @@ main{flex:1;position:relative;overflow:hidden;min-height:0}
 #bgfx{position:absolute;inset:-160px 0 0 -160px;background-repeat:repeat;background-size:160px 160px;animation:flow 14s linear infinite}
 @keyframes flow{to{transform:translate(160px,160px)}}
 #chara{position:absolute;left:50%;transform:translateX(-50%);bottom:122px;width:min(108%,calc(100dvh - 360px));min-width:270px;animation:breathe 4.5s ease-in-out infinite;transform-origin:bottom;cursor:pointer}
-@keyframes breathe{50%{transform:translateX(-50%) scale(1.012)}}
-@media (prefers-reduced-motion:reduce){#bgfx,#chara,.spark{animation:none!important}}
+@keyframes breathe{0%,100%{transform:translateX(-50%) rotate(-.5deg)}50%{transform:translateX(-50%) scale(1.012) rotate(.5deg)}}
+@media (prefers-reduced-motion:reduce){#bgfx,#chara,#wchara,.spark,.colon{animation:none!important}}
+.colon{animation:colon 1s steps(1,end) infinite}
+@keyframes colon{50%{opacity:.12}}
+#wchara{animation:sway 6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes sway{0%,100%{transform:rotate(-.6deg)}50%{transform:scale(1.01) rotate(.6deg)}}
 .spark{position:absolute;color:#fff;text-shadow:0 0 8px #ff9fb3;animation:tw 3s ease-in-out infinite;pointer-events:none}
 @keyframes tw{50%{opacity:.15;transform:translateY(-8px)}}
 #clock{position:absolute;left:12px;top:10px;padding:11px 22px;font-size:32px;font-variant-numeric:tabular-nums}
@@ -175,3 +179,5 @@ body.wide #sheet dd:last-of-type{grid-column:2/-1}
 body.wide #sheet .center{margin-top:8px}
 body.wide #sheet .btn{height:42px}
 body.wide #sheet label{margin:6px 0 2px}
+.cbox img{display:block;width:100%;height:100%}
+.cbox canvas.hair{position:absolute;pointer-events:none;left:30.56%;top:20.89%;width:44.67%;height:41%}

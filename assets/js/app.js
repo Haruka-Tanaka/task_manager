@@ -9,6 +9,7 @@ const addDays = (n, from = new Date()) => { const d = new Date(from); d.setDate(
 const today = () => ymd(new Date());
 const md = day => `${+day.slice(5, 7)}/${+day.slice(8)}`;
 const WD = '日月火水木金土';
+const clockHtml = d => `${String(d.getHours()).padStart(2, '0')}<span class="colon">:</span>${String(d.getMinutes()).padStart(2, '0')}`;
 const validUrl = u => /^https:\/\/script\.google\.com\/(a\/(macros\/)?[^/]+\/)?(macros\/)?s\/[\w-]+\/exec$/.test(u);
 /* 画面に html を入れる(変化がなければ触らない) */
 const put = (sel, html) => { const el = $(sel); if (el._html !== html) { el._html = html; el.innerHTML = html; } };
@@ -181,15 +182,44 @@ function renderChrome() {
 }
 /* キャラの動き: まばたき・口パクの差分画像があるポーズだけで動く(なければ静止画のまま) */
 const SUFFIX = ['blink', 'm1', 'm2'], loaded = {};
+/* 差分画像を置いたポーズだけ書く(例: 'o1_1')。増やしたらここに足す */
+const ANIMATED = ['o1_1'];
 const baseFile = () => `assets/chara/o${outfit}_${pose()}`;
+const hairImg = new Image(); let hairReady = false;
 function preload() {
-  SUFFIX.forEach(x => { const f = `${baseFile()}_${x}.webp`; if (f in loaded) return; loaded[f] = false; const im = new Image(); im.onload = () => loaded[f] = true; im.src = f; });
+  if (!ANIMATED.includes(baseFile().split('/').pop())) return;
+  if (!hairImg.src) { hairImg.onload = () => { hairReady = true; still(); }; hairImg.src = 'assets/chara/o1_1_hair.webp'; }
+  ['', ...SUFFIX.map(x => '_' + x)].forEach(x => ['', '_nh'].forEach(nh => {
+    const f = `${baseFile()}${nh}${x}.webp`; if (f in loaded || (!nh && !x)) return;
+    loaded[f] = false; const im = new Image(); im.onload = () => { loaded[f] = true; still(); }; im.src = f;
+  }));
 }
 let frame = '';
+/* 髪だけ別の絵にして、体は静止・髪はコードで揺らす(対応するポーズだけ) */
 function setChara(sel) {
   preload();
-  const f = frame && loaded[`${baseFile()}_${frame}.webp`] ? `${baseFile()}_${frame}.webp` : `${baseFile()}.webp`;
-  if ($(sel).getAttribute('src') !== f) $(sel).src = f;
+  const img = $(sel + ' img'), cv = $(sel + ' canvas'), base = baseFile();
+  const nh = ANIMATED.includes(base.split('/').pop()) && hairReady && loaded[`${base}_nh.webp`];
+  const part = frame && loaded[`${base}${nh ? '_nh' : ''}_${frame}.webp`] ? '_' + frame : '';
+  const f = `${base}${nh ? '_nh' : ''}${part}.webp`;
+  if (img.getAttribute('src') !== f) img.src = f;
+  cv.hidden = !nh;
+}
+const HAIR = { w: 402, h: 369 };
+function drawHair(cv, t) {
+  if (cv.hidden || !hairReady || !cv.offsetParent) return;
+  if (cv.width !== HAIR.w) { cv.width = HAIR.w; cv.height = HAIR.h; }
+  const g = cv.getContext('2d'), amp = reduced.matches ? 0 : 5;
+  g.clearRect(0, 0, HAIR.w, HAIR.h);
+  for (let y = 0; y < HAIR.h; y += 2) {
+    const k = y / HAIR.h, dx = amp * Math.pow(k, 1.35) * Math.sin(t / 1100 - k * 1.6) + amp * 0.35 * k * Math.sin(t / 430 - k * 3);
+    g.drawImage(hairImg, 0, y, HAIR.w, 2, dx, y, HAIR.w, 2);
+  }
+}
+let lastDraw = 0;
+function hairLoop(t) {
+  if (!document.hidden && t - lastDraw > (reduced.matches ? 1000 : 33)) { lastDraw = t; document.querySelectorAll('canvas.hair').forEach(c => drawHair(c, t)); }
+  requestAnimationFrame(hairLoop);
 }
 const still = () => ['#chara', '#wchara'].forEach(setChara);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -206,7 +236,7 @@ let lastLine = null;
 function noteLine(text) { if (lastLine !== null && lastLine !== text) speak(); lastLine = text; }
 function renderHome() {
   const s = summary(), now = new Date();
-  $('#clock').textContent = hm(now).padStart(5, '0');
+  put('#clock', clockHtml(now));
   put('#count', `<div class="row">今日のタスク<b>${s.done}/${s.total}</b></div><div class="bar"><i style="width:${s.total ? s.done / s.total * 100 : 0}%"></i></div>`);
   const n = nextEvent(), works = eventsOn(today()).filter(e => e.work), mine = works.filter(e => e.work.mine).length;
   put('#next', (n ? `<b>${hm(new Date(n.start))}</b>${esc(n.title)}` : 'このあとの予定はありません') + (works.length && !n ? `（今日の作業 ${works.length}件${mine ? '・自分 ' + mine : ''}）` : ''));
@@ -220,7 +250,7 @@ function renderHome() {
 function renderWide() {
   const s = summary(), now = new Date();
   setChara('#wchara');
-  put('#wclock', `${now.getMonth() + 1}月${now.getDate()}日 (${WD[now.getDay()]})<b>${hm(now).padStart(5, '0')}</b>`);
+  put('#wclock', `${now.getMonth() + 1}月${now.getDate()}日 (${WD[now.getDay()]})<b>${clockHtml(now)}</b>`);
   { const t = sayLine(); $('#wline').textContent = t; noteLine(t); }
   put('#wstat', [s.late ? `<button class="alert" data-go="tasks">期限切れ ${s.late}件</button>` : '', s.review ? `<button data-go="tasks">レビュー待ち ${s.review}件</button>` : ''].join(''));
   $('#wdate').textContent = `${md(today())} (${WD[now.getDay()]})`;
@@ -449,5 +479,5 @@ setInterval(() => { if (!document.hidden) render(); }, 15000);
 setInterval(() => { if (!document.hidden) refresh(); }, 5 * 60000);
 
 if (!connected() && !demo) view = 'settings';
-layout(); render(); refresh(); setTimeout(blink, 2500);
+layout(); render(); refresh(); setTimeout(blink, 2500); requestAnimationFrame(hairLoop);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
