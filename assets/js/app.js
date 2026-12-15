@@ -263,6 +263,7 @@ function renderSettings() {
     <p class="note">この端末の中だけに保存します。チャットや公開の場所に貼らないでください。</p>
     <div class="center"><button class="btn pink" data-act="connect"><span>接続する</span></button>
     ${demo ? '<button class="btn white" data-act="leave"><span>お試しを終了</span></button>' : connected() ? '<button class="btn white" data-act="forget"><span>接続を解除</span></button>' : '<button class="btn white" data-act="trial"><span>お試しで見る</span></button>'}</div>
+    ${connected() ? '<div class="center" style="margin-top:6px"><button class="btn white" data-act="sync"><span>Backlogを今すぐ取り直す</span></button></div><p class="note">Backlog は10分ごとに自動で取り込まれます。取り直しは数十秒かかります。</p>' : ''}
     ${synced ? `<p class="note">Backlog の最終取得: ${synced.getMonth() + 1}/${synced.getDate()} ${hm(synced)}</p>` : ''}
     ${cache.syncError ? `<p class="note err">取得エラー: ${esc(cache.syncError)}</p>` : ''}
     ${statuses.length ? `<h3 style="margin-top:18px">表示する課題の状態</h3><div class="chips">${statuses.map(x => `<button class="${hidden.includes(x) ? 'off' : ''}" data-status="${esc(x)}" aria-pressed="${!hidden.includes(x)}">${esc(x)}</button>`).join('')}</div><p class="note">タップで隠します。この端末だけの設定で、ウィジェットの件数は変わりません。</p>` : ''}
@@ -377,7 +378,8 @@ const ACTIONS = {
   new: () => openNew(),
   dress: openWardrobe,
   close: closeSheet,
-  refresh: () => { if (demo) return toast('お試し中です'); if (!connected()) { view = 'settings'; return render(); } refresh('sync', true); },
+  refresh: () => { if (demo) return toast('お試し中です'); if (!connected()) { view = 'settings'; return render(); } refresh('data', true); },
+  sync: () => { if (!connected()) return; refresh('sync', true); },
   connect: () => {
     const url = $('#api').value.trim(), token = $('#token').value.trim();
     if (!validUrl(url)) return toast('URLの形が違います。/exec で終わるURLを貼ってください');
