@@ -205,11 +205,11 @@ function setChara(sel) {
   if (img.getAttribute('src') !== f) img.src = f;
   cv.hidden = !nh;
 }
-const HAIR = { w: 402, h: 369 };
+const HAIR = { w: 402, h: 369 }, HAIR_AMP = 12;  // 揺れの大きさ(髪の絵のピクセル数)。大きいほどよく揺れる
 function drawHair(cv, t) {
   if (cv.hidden || !hairReady || !cv.offsetParent) return;
   if (cv.width !== HAIR.w) { cv.width = HAIR.w; cv.height = HAIR.h; }
-  const g = cv.getContext('2d'), amp = reduced.matches ? 0 : 5;
+  const g = cv.getContext('2d'), amp = reduced.matches ? 0 : HAIR_AMP;
   g.clearRect(0, 0, HAIR.w, HAIR.h);
   for (let y = 0; y < HAIR.h; y += 2) {
     const k = y / HAIR.h, dx = amp * Math.pow(k, 1.35) * Math.sin(t / 1100 - k * 1.6) + amp * 0.35 * k * Math.sin(t / 430 - k * 3);
