@@ -4,120 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff8ee">
+<meta name="referrer" content="no-referrer">
 <title>仕事タスク</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icons/icon-192.png">
-<style>
-:root{--ink:#4a2a2c;--soft:#8d6a68;--pink:#f8627f;--pale:#ffd9df;--cream:#fff8ee}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#f6e9e2;color:var(--ink);font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Noto Sans JP",sans-serif;font-weight:700}
-button,input{font:inherit;color:inherit}
-button{border:0;background:none;cursor:pointer}
-button:active{transform:scale(.95)}
-#app{position:relative;height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;background:var(--cream);overflow:hidden}
-.fr{position:relative;isolation:isolate}
-.fr::before{content:"";position:absolute;inset:0;z-index:-1;border-style:solid;border-color:transparent}
-.card::before{border-width:22px;border-image:url(assets/ui/card.webp) 170 fill/22px stretch}
-.bubble::before{border-width:57px 64px 61px 68px;border-image:url(assets/ui/bubble.webp) 270 300 285 320 fill/57px 64px 61px 68px stretch}
-.btn{height:52px;min-width:150px;border-style:solid;border-color:transparent;border-width:0 26px 0 52px;background:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:16px}
-.btn.pink{border-image:url(assets/ui/btn_pink.webp) 0 110 0 220 fill/0 26px 0 52px stretch;color:#fff;text-shadow:0 1px 2px #b3334f}
-.btn.white{border-image:url(assets/ui/btn_white.webp) 0 110 0 220 fill/0 26px 0 52px stretch}
-.btn span{margin-left:-20px}
-header{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:3px solid var(--pale);gap:8px}
-.who{display:flex;align-items:center}
-.who .face{width:46px;height:46px;border-radius:50%;border:3px solid #f0cf9e;background:#ffe3e6 url(assets/chara/o1_3.webp) center 12%/190%;position:relative;z-index:1}
-.who .date{background:#fff;border:2px solid #f3d6c4;border-radius:0 99px 99px 0;padding:5px 14px 5px 18px;margin-left:-10px;font-size:15px;white-space:nowrap}
-.hearts{display:flex;gap:2px}.hearts img{width:26px}
-main{flex:1;position:relative;overflow:hidden;min-height:0}
-#home{position:absolute;inset:0;background:radial-gradient(circle at 18% 22%,#fff 0 6%,#fff0 30%),radial-gradient(circle at 85% 45%,#ffe1e6 0 8%,#fff0 34%),linear-gradient(#fdeee4 0%,#fbe3de 62%,#ecd0bc 62.3%,#f3dccb 100%);background-size:cover;background-position:center}
-#home{overflow:hidden}
-#bgfx{position:absolute;inset:-160px 0 0 -160px;background-repeat:repeat;background-size:160px 160px;animation:flow 14s linear infinite}
-@keyframes flow{to{transform:translate(160px,160px)}}
-@media (prefers-reduced-motion:reduce){#bgfx{animation:none}}
-.bgs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.bgs button{border:3px solid #f3c3cc;border-radius:14px;height:64px;background:center/80px;font-size:12px;display:flex;align-items:flex-end;justify-content:center;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
-.bgs button.pic{background-size:cover}
-.bgs button.on{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
-#chara{position:absolute;left:50%;transform:translateX(-50%);bottom:122px;width:min(108%,calc(100dvh - 350px));min-width:280px;animation:breathe 4.5s ease-in-out infinite;transform-origin:bottom;cursor:pointer}
-@keyframes breathe{50%{transform:translateX(-50%) scale(1.012)}}
-.spark{position:absolute;color:#fff;text-shadow:0 0 8px #ff9fb3;animation:tw 3s ease-in-out infinite;pointer-events:none}
-@keyframes tw{50%{opacity:.15;transform:translateY(-8px)}}
-#clock{position:absolute;left:12px;top:12px;padding:12px 22px;font-size:34px;font-variant-numeric:tabular-nums}
-#count{position:absolute;right:12px;top:12px;width:158px;padding:12px 16px}
-#count .row{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
-#count b{font-size:22px}
-.bar{height:10px;border-radius:9px;background:#f0e0da;margin-top:6px;overflow:hidden}
-.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(#ff9db0,#f8627f);transition:width .4s}
-.side{position:absolute;display:flex;flex-direction:column;align-items:center;font-size:12px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff,0 0 6px #fff}
-.side img{width:60px;filter:drop-shadow(0 3px 4px #b0606033)}
-.round{width:60px;height:60px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #f4a0ae,0 3px 6px #b0606044;background:#ffd9df center 14%/190%;margin-bottom:2px}
-.outfits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.outfits button{border:3px solid #f3c3cc;border-radius:16px;background:#fff;padding:4px 2px;font-size:12px}
-.outfits button.on{border-color:var(--pink);background:var(--pale)}
-.outfits img{width:100%;display:block}
-h3{font-size:14px;text-align:center;margin-bottom:10px}
-.badge{position:absolute;right:-4px;top:-4px;min-width:22px;height:22px;border-radius:11px;background:#e8384f;color:#fff;border:2px solid #fff;font-size:12px;line-height:18px;text-align:center;text-shadow:none;padding:0 4px}
-#talk{position:absolute;left:8px;right:8px;bottom:6px;min-height:136px;padding:20px 24px 34px;cursor:pointer}
-#talk .name{display:inline-block;background:linear-gradient(#ff9db0,#f4768e);color:#fff;font-size:13px;padding:3px 26px 3px 30px;margin-left:8px;clip-path:polygon(0 0,100% 0,93% 50%,100% 100%,0 100%)}
-#line{margin-top:10px;font-size:16px;line-height:1.6;white-space:pre-line}
-.page{position:absolute;inset:0;overflow-y:auto;padding:14px 12px 24px;background:radial-gradient(circle at 12px 12px,#ffdbe2 2px,#0000 3px) 0 0/28px 28px,var(--cream)}
-h2{font-size:14px;margin:14px 6px 6px;color:var(--soft)}h2.late{color:#c5243d}
-.task{display:flex;align-items:center;gap:10px;padding:13px 14px;margin-bottom:6px;width:100%;text-align:left}
-.task.late::after{content:"";position:absolute;inset:6px;border-radius:12px;background:#ff8da033;pointer-events:none}
-.task .ck{flex:none;width:40px;height:40px;position:relative;z-index:1}.task .ck img{width:100%}
-.task .tx{flex:1;min-width:0;text-align:left;position:relative;z-index:1}
-.task .t{display:block;font-size:15px;overflow-wrap:anywhere}
-.task .p{display:block;font-size:12px;color:var(--soft);font-weight:500}
-.task.done .t{text-decoration:line-through;color:var(--soft)}
-.tag{flex:none;font-size:12px;border-radius:99px;padding:3px 10px;background:#f8ece2;color:var(--soft);position:relative;z-index:1}
-.tag.late{background:#e8445c;color:#fff}.tag.today{background:#ffe7b8;color:#8a4b00}
-.empty{text-align:center;color:var(--soft);padding:26px 0;font-size:14px}
-.center{display:flex;justify-content:center;margin-top:14px;flex-wrap:wrap;gap:10px}
-.cal{padding:14px 12px}
-.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.calhead button{width:40px;height:40px;font-size:22px;color:var(--pink)}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:14px}
-.grid small{font-size:11px;color:var(--soft);padding-bottom:4px}
-.day{height:42px;border-radius:12px;position:relative}
-.day.today{box-shadow:inset 0 0 0 2px var(--pink)}
-.day.sel{background:var(--pink);color:#fff}
-.day i{position:absolute;bottom:4px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:3px;background:var(--pink)}
-.day.sel i{background:#fff}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));border-top:3px solid var(--pale);background:var(--cream)}
-nav button{display:flex;flex-direction:column;align-items:center;font-size:11px;border-radius:16px;padding:3px 0;color:var(--soft);position:relative}
-nav button img{width:38px}
-nav button.on{background:var(--pale);color:#c43d5a}
-#sheet{position:absolute;inset:0;background:#4a2a2c66;display:flex;align-items:flex-end;z-index:5}
-#sheet form,.panel{width:100%;padding:24px 24px 26px}
-label{display:block;font-size:12px;color:var(--soft);margin:10px 0 3px}
-input[type=text],input[type=date],input[type=url]{width:100%;height:44px;border:2px solid #f3c3cc;border-radius:12px;padding:0 12px;background:#fff;font-size:16px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.chips button{border:2px solid #f7aab8;background:#fff;border-radius:99px;padding:4px 12px;font-size:13px}
-#toast{position:absolute;left:20px;right:20px;top:80px;background:#4a2a2cee;color:#fff;border-radius:14px;padding:10px 14px;font-size:13px;text-align:center;z-index:9}
-.note{font-size:12px;color:var(--soft);font-weight:500;line-height:1.7;margin-top:8px}
-[hidden]{display:none!important}
-</style>
+<link rel="stylesheet" href="assets/css/app.css">
 </head>
 <body>
 <div id="app">
   <header>
     <div class="who"><div class="face"></div><div class="date" id="date"></div></div>
-    <div class="hearts" id="hearts"></div>
+    <div class="hearts" id="hearts" role="img"></div>
+    <button class="iconbtn" data-act="refresh" aria-label="更新"><img src="assets/icons/i_refresh.webp" alt=""></button>
   </header>
   <main>
     <section id="home">
       <div id="bgfx"></div>
-      <img id="chara" alt="キャラクター" src="assets/chara/o1_1.webp">
-      <span class="spark" style="left:9%;top:44%">✦</span><span class="spark" style="right:12%;top:30%;animation-delay:1s">✧</span><span class="spark" style="right:6%;top:58%;animation-delay:2s">✦</span>
+      <img id="chara" data-act="talk" alt="キャラクター" src="assets/chara/o1_1.webp">
+      <span class="spark" style="left:9%;top:52%">✦</span><span class="spark" style="right:12%;top:36%;animation-delay:1s">✧</span><span class="spark" style="right:6%;top:64%;animation-delay:2s">✦</span>
       <div id="clock" class="fr card"></div>
       <div id="count" class="fr card"></div>
-      <button class="side" style="left:10px;top:90px" data-go="new"><img src="assets/icons/i_add.webp" alt="">追加</button>
-      <button class="side" style="left:10px;top:178px" id="dress"><span class="round" id="dressface"></span>きせかえ</button>
-      <button class="side" style="right:10px;top:178px" data-go="refresh"><img src="assets/icons/i_refresh.webp" alt="">更新</button>
-      <button class="side" style="right:10px;top:90px" data-go="tasks" id="alert"><img src="assets/icons/i_bell.webp" alt="">期限切れ<span class="badge"></span></button>
-      <div id="talk" class="fr bubble">
+      <button id="next" data-go="calendar"></button>
+      <button class="side l1" data-act="new"><img src="assets/icons/i_add.webp" alt="">追加</button>
+      <button class="side l2" data-act="dress"><span class="round" id="dressface"></span>きせかえ</button>
+      <button class="side r1" data-go="tasks" id="alert"><img src="assets/icons/i_bell.webp" alt="">期限切れ<span class="badge"></span></button>
+      <button class="side r2" data-go="tasks" id="review"><img src="assets/icons/i_pr.webp" alt="">レビュー<span class="badge"></span></button>
+      <div id="talk" class="fr bubble" data-act="talk">
         <span class="name">パートナー</span>
         <div id="line"></div>
+      </div>
+    </section>
+    <section id="wide">
+      <div class="fr card board"></div>
+      <img class="rib tl" src="assets/ui/rib_l.webp" alt="">
+      <img id="wchara" data-act="talk" alt="キャラクター" src="assets/chara/o1_1.webp">
+      <div id="wclock"></div>
+      <div id="wtalk" class="fr bubble" data-act="talk"><span class="name">パートナー</span><div id="wline"></div></div>
+      <div id="wstat"></div>
+      <div class="wcard" id="wplan"><img class="rib tl" src="assets/ui/rib_l.webp" alt=""><h3>今日の予定 <span id="wdate"></span></h3><div class="wbody" id="wevents"></div></div>
+      <div class="wcard" id="wtasks"><img class="rib tr" src="assets/ui/rib_l.webp" alt=""><h3><button data-go="tasks">タスク一覧 ›</button></h3><div id="wprog"></div><div class="wbody" id="wlist"></div></div>
+      <div class="wmenu">
+        <button data-act="new"><img src="assets/icons/i_add.webp" alt="">追加</button>
+        <button data-go="calendar"><img src="assets/icons/i_calendar.webp" alt="">予定</button>
+        <button data-act="refresh"><img src="assets/icons/i_refresh.webp" alt="">更新</button>
+        <button data-act="dress"><span class="round" id="wdressface"></span>きせかえ</button>
+        <button data-go="settings"><img src="assets/icons/i_settings.webp" alt="">設定</button>
       </div>
     </section>
     <section id="tasks" class="page" hidden></section>
@@ -127,237 +58,12 @@ input[type=text],input[type=date],input[type=url]{width:100%;height:44px;border:
   <nav>
     <button data-go="home"><img src="assets/icons/i_home.webp" alt="">ホーム</button>
     <button data-go="tasks"><img src="assets/icons/i_tasks.webp" alt="">タスク<span class="badge" id="navbadge" hidden></span></button>
-    <button data-go="calendar"><img src="assets/icons/i_calendar.webp" alt="">カレンダー</button>
+    <button data-go="calendar"><img src="assets/icons/i_calendar.webp" alt="">予定</button>
     <button data-go="settings"><img src="assets/icons/i_settings.webp" alt="">設定</button>
   </nav>
   <div id="sheet" hidden></div>
-  <div id="toast" hidden></div>
+  <div id="toast" role="status" hidden></div>
 </div>
-<script>
-'use strict';
-const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const load = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
-const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const addDays = (n, from = new Date()) => { const d = new Date(from); d.setDate(d.getDate()+n); return ymd(d); };
-const WD = '日月火水木金土';
-const validUrl = u => /^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec$/.test(u) || /^https:\/\/script\.google\.com\/a\/macros\/[^/]+\/s\/[\w-]+\/exec$/.test(u);
-
-const demo = new URLSearchParams(location.search).has('demo');
-let url = load('apiUrl', '');
-let items = demo ? demoItems() : load('cache', []);
-const OUTFITS = ['いつもの服', 'おでかけ', '和装'];
-let outfit = load('outfit', 1);
-if (![1, 2, 3].includes(outfit)) outfit = 1;
-const BGS = { heart: 'ハート', ribbon: 'リボン', check: 'チェック', plain: 'シンプル', room: '部屋', snow: '雪の街', park: '公園', bar: 'バー' };
-const PICTURES = ['room', 'snow', 'park', 'bar'];
-let backdrop = load('backdrop', 'heart');
-const bgImage = (k, thumb) => k === 'plain' ? 'none' : PICTURES.includes(k) ? `url(assets/bg/${thumb ? 'th' : 'bg'}_${k}.webp)` : `url(assets/bg/pat_${k}.svg)`;
-let view = 'home', month = new Date(), picked = ymd(new Date()), talk = 0, pending = 0, queue = Promise.resolve();
-
-function demoItems() {
-  const t = (id, title, project, n, done = null) => ({ id, title, project, due: n === null ? null : addDays(n), done });
-  return [t('1','請求書の確認','A社',-2), t('2','定例の資料作成','社内',0), t('3','メール返信','B社',0,ymd(new Date())), t('4','見積書を送る','B社',3), t('5','打ち合わせ日程の調整','C社',null)];
-}
-
-/* 通信: 画面を先に書き換え、順番に送る */
-async function request(body) {
-  const res = await fetch(url, body ? { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) } : {});
-  const r = await res.json();
-  if (!res.ok || r.ok === false || (!body && !Array.isArray(r.items))) throw new Error(r.error || 'HTTP ' + res.status);
-  return r;
-}
-const adopt = list => { items = list; save('cache', items); render(); };
-async function refresh(say) {
-  if (demo || !url || pending) return;
-  try { const r = await request(); if (!pending) adopt(r.items); if (say) toast('最新にしました'); }
-  catch { toast('接続できませんでした。前回の内容を表示しています'); }
-}
-function send(body, change) {
-  change(); render();
-  if (demo) return;
-  save('cache', items); pending++;
-  queue = queue.then(async () => {
-    try { const r = await request(body); pending--; if (!pending && r.items) adopt(r.items); }
-    catch { pending--; toast('保存できませんでした。通信を確認してください'); if (!pending) refresh(); }
-  });
-}
-let toastTimer;
-function toast(text) { const t = $('#toast'); t.textContent = text; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2800); }
-
-/* 状態 */
-const today = () => ymd(new Date());
-const open = () => items.filter(i => !i.done);
-const lateList = () => open().filter(i => i.due && i.due < today());
-const byDue = (a, b) => (a.due || '9').localeCompare(b.due || '9');
-function summary() {
-  const t = today();
-  const list = items.filter(i => i.done ? i.done === t : i.due && i.due <= t);
-  return { total: list.length, done: list.filter(i => i.done).length, late: lateList().length };
-}
-function lines() {
-  const s = summary(), h = new Date().getHours();
-  if (s.late) return ['期限切れが ' + s.late + '件あります！\n先に片付けちゃいましょう', '大丈夫、ひとつずつ\n進めれば間に合います！'];
-  if (s.total && s.done === s.total) return ['今日の分は全部終わりましたね！\nおつかれさまです♪', 'すごいです！\nゆっくり休んでくださいね'];
-  if (h >= 18) return ['もうひと息です！\n無理はしないでくださいね', '今日も一日\nおつかれさまです♪'];
-  if (h < 11) return ['おはようございます！\n今日もがんばりましょ♪', '今日のタスクを\n一緒に確認しましょう'];
-  return ['自分のペースで\n進めていきましょ♪', 'こまめに休憩も\n忘れないでくださいね', 'タップしてくれて\nありがとうございます♪'];
-}
-/* 1:いつも 2:期限切れ 3:完了 4:夕方の休憩 */
-function pose() {
-  const s = summary();
-  return s.late ? 2 : s.total && s.done === s.total ? 3 : new Date().getHours() >= 18 ? 4 : 1;
-}
-function openWardrobe() {
-  const sheet = $('#sheet');
-  sheet.innerHTML = `<div class="fr card panel"><h3>きせかえ</h3><div class="outfits">${OUTFITS.map((name, n) => `<button class="${outfit === n+1 ? 'on' : ''}" data-outfit="${n+1}"><img src="assets/chara/o${n+1}_1.webp" alt="">${name}</button>`).join('')}</div>
-    <h3 style="margin:14px 0 10px">はいけい</h3><div class="bgs">${Object.entries(BGS).map(([k, name]) => `<button class="${backdrop === k ? 'on' : ''} ${PICTURES.includes(k) ? 'pic' : ''}" data-bg="${k}" style="background-image:${bgImage(k, true)}">${name}</button>`).join('')}</div></div>`;
-  sheet.hidden = false;
-}
-
-/* 描画 */
-function row(i) {
-  const t = today(), late = !i.done && i.due && i.due < t;
-  const days = i.due ? Math.round((new Date(i.due) - new Date(t)) / 864e5) : null;
-  const tag = i.done ? '完了' : days === null ? '日付なし' : late ? '期限切れ' : days === 0 ? '今日' : days === 1 ? '明日' : `${+i.due.slice(5,7)}/${+i.due.slice(8)}`;
-  return `<div class="fr card task ${late?'late':''} ${i.done?'done':''}">
-    <button class="ck" data-check="${esc(i.id)}" aria-label="${i.done?'未完了に戻す':'完了にする'}"><img src="assets/ui/${i.done?'check_on':'check_off'}.webp" alt=""></button>
-    <button class="tx" data-edit="${esc(i.id)}"><span class="t">${esc(i.title)}</span><span class="p">${esc(i.project)}</span></button>
-    <span class="tag ${late?'late':!i.done&&days===0?'today':''}">${tag}</span></div>`;
-}
-function renderHome() {
-  const s = summary();
-  $('#count').innerHTML = `<div class="row">今日のタスク<b>${s.done}/${s.total}</b></div><div class="bar"><i style="width:${s.total?s.done/s.total*100:0}%"></i></div>`;
-  const a = $('#alert'); a.hidden = !s.late; a.querySelector('.badge').textContent = s.late;
-  const file = `assets/chara/o${outfit}_${pose()}.webp`;
-  const k = BGS[backdrop] ? backdrop : 'heart';
-  const fx = $('#bgfx'), pic = PICTURES.includes(k);
-  fx.hidden = k === 'plain';
-  fx.style.backgroundImage = bgImage(k);
-  fx.style.backgroundSize = pic ? 'cover' : '';
-  fx.style.backgroundPosition = pic ? 'center' : '';
-  fx.style.inset = pic ? '0' : '';
-  fx.style.animation = pic ? 'none' : '';
-  $('#dressface').style.backgroundImage = `url(assets/chara/o${outfit % 3 + 1}_3.webp)`;
-  if (!$('#chara').src.endsWith(file)) $('#chara').src = file;
-  const l = lines(); $('#line').textContent = l[talk % l.length];
-}
-function renderTasks() {
-  const t = today(), o = open().sort(byDue);
-  const groups = [['期限切れ', o.filter(i => i.due && i.due < t), 'late'], ['今日', o.filter(i => i.due === t)], ['これから', o.filter(i => i.due > t)], ['日付なし', o.filter(i => !i.due)], ['完了', items.filter(i => i.done).sort((a,b) => b.done.localeCompare(a.done))]];
-  $('#tasks').innerHTML = `<div class="center" style="margin:0"><button class="btn pink" data-go="new"><span>＋ タスクを追加</span></button></div>` +
-    (groups.map(([name, list, cls]) => list.length ? `<h2 class="${cls||''}">${name}（${list.length}）</h2>${list.map(row).join('')}` : '').join('') || '<p class="empty">タスクはありません</p>');
-}
-function renderCalendar() {
-  const y = month.getFullYear(), m = month.getMonth();
-  const first = new Date(y, m, 1).getDay(), len = new Date(y, m+1, 0).getDate();
-  const marks = new Set(open().map(i => i.due));
-  let cells = [...WD].map(w => `<small>${w}</small>`).join('') + '<span></span>'.repeat(first);
-  for (let d = 1; d <= len; d++) {
-    const k = ymd(new Date(y, m, d));
-    cells += `<button class="day ${k===today()?'today':''} ${k===picked?'sel':''}" data-day="${k}">${d}${marks.has(k)?'<i></i>':''}</button>`;
-  }
-  const list = items.filter(i => i.due === picked);
-  $('#calendar').innerHTML = `<div class="fr card cal"><div class="calhead"><button data-month="-1" aria-label="前の月">‹</button>${y}年${m+1}月<button data-month="1" aria-label="次の月">›</button></div><div class="grid">${cells}</div></div>
-    <h2>${+picked.slice(5,7)}月${+picked.slice(8)}日のタスク</h2>${list.map(row).join('') || '<p class="empty">この日のタスクはありません</p>'}
-    <div class="center"><button class="btn pink" data-new="${picked}"><span>＋ この日に追加</span></button></div>`;
-}
-function renderSettings() {
-  if ($('#settings').contains(document.activeElement)) return;
-  $('#settings').innerHTML = `<div class="fr card panel">
-    <label for="api">GAS の URL（/exec で終わるもの）</label>
-    <input type="url" id="api" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(url)}">
-    <p class="note">URLはこの端末の中だけに保存されます。人に見せないでください。</p>
-    <div class="center"><button class="btn pink" id="connect"><span>接続する</span></button>
-    ${demo ? '<button class="btn white" id="leave"><span>お試しを終了</span></button>' : url ? '<button class="btn white" id="forget"><span>接続を解除</span></button>' : '<button class="btn white" id="trial"><span>お試しで見る</span></button>'}</div></div>`;
-}
-function render() {
-  const now = new Date();
-  $('#date').textContent = `${now.getMonth()+1}月${now.getDate()}日 (${WD[now.getDay()]})`;
-  $('#clock').textContent = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-  const s = summary(), full = s.total ? Math.floor(s.done / s.total * 5) : 5;
-  $('#hearts').innerHTML = Array.from({length:5}, (_, i) => `<img src="assets/ui/${i<full?'heart_on':'heart_off'}.webp" alt="">`).join('');
-  $('#hearts').setAttribute('aria-label', `今日の進み ${s.done}/${s.total}`);
-  $('.face').style.backgroundImage = `url(assets/chara/o${outfit}_3.webp)`;
-  const b = $('#navbadge'); b.hidden = !s.late; b.textContent = s.late;
-  ['home','tasks','calendar','settings'].forEach(v => $('#'+v).hidden = v !== view);
-  document.querySelectorAll('nav button').forEach(n => n.classList.toggle('on', n.dataset.go === view));
-  ({ home: renderHome, tasks: renderTasks, calendar: renderCalendar, settings: renderSettings })[view]();
-}
-
-/* 追加・編集シート(元の内容が入った状態で開く) */
-function openSheet(item, due) {
-  const v = item || { title: '', project: '', due: due ?? today() };
-  const sheet = $('#sheet');
-  sheet.innerHTML = `<form class="fr card" autocomplete="off">
-    <label for="f-title">タスク名</label><input type="text" id="f-title" maxlength="500" required value="${esc(v.title)}">
-    <label for="f-project">案件・プロジェクト名</label><input type="text" id="f-project" maxlength="500" value="${esc(v.project)}">
-    <label for="f-due">締め切り</label><input type="date" id="f-due" value="${esc(v.due || '')}">
-    <div class="chips">${[['今日',0],['明日',1],['来週',7],['なし','']].map(([n,d]) => `<button type="button" data-due="${d === '' ? '' : addDays(d)}">${n}</button>`).join('')}</div>
-    <div class="center"><button class="btn pink" type="submit"><span>${item ? '保存' : '追加'}</span></button>
-    ${item ? '<button class="btn white" type="button" id="del"><span>削除</span></button>' : ''}
-    <button class="btn white" type="button" id="cancel"><span>やめる</span></button></div></form>`;
-  sheet.hidden = false;
-  if (!item) $('#f-title').focus();
-  sheet.querySelector('form').onsubmit = e => {
-    e.preventDefault();
-    const title = $('#f-title').value.trim(), project = $('#f-project').value.trim(), date = $('#f-due').value;
-    if (!title) return;
-    closeSheet();
-    if (item) send({ op: 'update', id: item.id, title, project, due: date }, () => items = items.map(i => i.id === item.id ? { ...i, title, project, due: date || null } : i));
-    else send({ op: 'add', title, project, due: date }, () => items = [...items, { id: 'new' + Date.now(), title, project, due: date || null, done: null }]);
-  };
-  $('#cancel').onclick = closeSheet;
-  if (item) {
-    let sure = false;
-    $('#del').onclick = () => {
-      if (!sure) { sure = true; $('#del span').textContent = '本当に削除'; return; }
-      closeSheet();
-      send({ op: 'delete', id: item.id }, () => items = items.filter(i => i.id !== item.id));
-    };
-  }
-}
-const closeSheet = () => { $('#sheet').hidden = true; $('#sheet').innerHTML = ''; };
-/* 追加直後の仮IDは、サーバーの返事が来るまで操作しない */
-const find = id => { if (!demo && id.startsWith('new')) { toast('保存中です。少し待ってください'); return null; } return items.find(i => i.id === id); };
-
-document.addEventListener('click', e => {
-  const el = e.target.closest('button, #talk, #chara');
-  if (e.target.id === 'sheet') return closeSheet();
-  if (!el) return;
-  const d = el.dataset;
-  if (el.id === 'dress') openWardrobe();
-  else if (d.outfit) { outfit = +d.outfit; save('outfit', outfit); closeSheet(); render(); }
-  else if (d.bg) { backdrop = d.bg; save('backdrop', backdrop); closeSheet(); render(); }
-  else if (el.id === 'talk' || el.id === 'chara') { talk++; render(); }
-  else if (d.go === 'new') openSheet();
-  else if (d.go === 'refresh') refresh(true);
-  else if (d.go) { view = d.go; render(); }
-  else if (d.check) { const i = find(d.check); if (i) { const done = i.done ? '' : today(); send({ op: 'toggle', id: i.id, done }, () => items = items.map(x => x.id === i.id ? { ...x, done: done || null } : x)); } }
-  else if (d.edit) { const i = find(d.edit); if (i) openSheet(i); }
-  else if (d.day) { picked = d.day; render(); }
-  else if (d.month) { month = new Date(month.getFullYear(), month.getMonth() + +d.month, 1); render(); }
-  else if (d.new !== undefined) openSheet(null, d.new);
-  else if (d.due !== undefined) $('#f-due').value = d.due;
-  else if (el.id === 'connect') {
-    const v = $('#api').value.trim();
-    if (!validUrl(v)) return toast('URLの形が違います。/exec で終わるURLを貼ってください');
-    url = v; save('apiUrl', url); save('cache', []);
-    if (demo) { location.href = location.pathname; return; }
-    items = []; el.blur(); view = 'home'; render(); refresh(true);
-  }
-  else if (el.id === 'forget') { url = ''; items = []; save('apiUrl', ''); save('cache', []); el.blur(); render(); toast('解除しました'); }
-  else if (el.id === 'trial') location.href = location.pathname + '?demo';
-  else if (el.id === 'leave') location.href = location.pathname;
-});
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); refresh(); } });
-setInterval(() => { if (!document.hidden) render(); }, 15000);
-
-
-if (!url && !demo) view = 'settings';
-render(); refresh();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-</script>
+<script src="assets/js/app.js"></script>
 </body>
 </html>
