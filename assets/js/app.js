@@ -244,7 +244,7 @@ function drawHair(cv, t) {
 }
 let lastDraw = 0;
 function hairLoop(t) {
-  if (!document.hidden && t - lastDraw > (reduced.matches ? 1000 : 33)) { lastDraw = t; document.querySelectorAll('canvas.hair').forEach(c => drawHair(c, t)); }
+  if (!document.hidden && t - lastDraw > (reduced.matches ? 1000 : 33)) { lastDraw = t; document.querySelectorAll('canvas.hair, canvas.back').forEach(c => drawHair(c, t)); }
   requestAnimationFrame(hairLoop);
 }
 const still = () => ['#chara', '#wchara'].forEach(setChara);
