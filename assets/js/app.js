@@ -181,41 +181,61 @@ function renderChrome() {
   const b = $('#navbadge'); b.hidden = !s.late; b.textContent = s.late;
 }
 /* キャラの動き: まばたき・口パクの差分画像があるポーズだけで動く(なければ静止画のまま) */
-const SUFFIX = ['blink', 'm1', 'm2'], loaded = {};
-/* 差分画像を置いたポーズだけ書く(例: 'o1_1')。増やしたらここに足す */
-const ANIMATED = ['o1_1'];
+const loaded = {};
+/* 差分画像を置いたポーズだけ書く。v=あるパーツ(まばたきが要らないポーズは外す)、
+   hair=前の髪の絵の位置と大きさ(900×900の元絵の中のピクセル)。後ろ髪だけは全ポーズ共通 */
+const ANIM = {
+  o1_1: { v: ['blink', 'm1', 'm2'], hair: { x: 275, y: 188, w: 402, h: 369 } },
+  o1_2: { v: ['blink', 'm1', 'm2'], hair: { x: 275, y: 180, w: 399, h: 374 } },
+  o1_3: { v: ['m1', 'm2'], hair: { x: 250, y: 137, w: 409, h: 402 } },
+  o1_4: { v: ['blink', 'm1', 'm2'], hair: { x: 274, y: 137, w: 399, h: 415 } },
+};
 const baseFile = () => `assets/chara/o${outfit}_${pose()}`;
-/* 髪は3層: 後ろ髪(体の後ろ)・体(静止)・前の髪(体の前)。髪の2層だけコードで動かす */
-const LAYERS = [
-  { cls: 'back', src: 'assets/chara/o1_1_back.webp', w: 386, h: 442, amp: 0.6, lag: 1.7, pin: false },
-  { cls: 'hair', src: 'assets/chara/o1_1_hair.webp', w: 402, h: 369, amp: 1, lag: 2.1, pin: true },
-];
-let hairReady = false;
+const poseKey = () => baseFile().split('/').pop();
+/* 髪は3層: 後ろ髪(体の後ろ・共通)・体(静止)・前の髪(体の前・ポーズごと)。髪の2層だけコードで動かす */
+const BACK = { cls: 'back', src: 'assets/chara/o1_1_back.webp', x: 281, y: 109, w: 386, h: 442, amp: 0.6, lag: 1.7 };
+const HAIRS = {};
+const hairOf = k => ANIM[k] ? (HAIRS[k] ||= { cls: 'hair', src: `assets/chara/${k}_hair.webp`, wsrc: `assets/chara/${k}_hair_w.png`, ...ANIM[k].hair, amp: 1, lag: 2.1 }) : null;
+const layerOf = cv => cv.classList.contains('back') ? BACK : hairOf(poseKey());
+const hairReady = k => !!(BACK.ok && hairOf(k)?.ok);
+function loadLayer(L) {
+  if (L.loading) return; L.loading = true;
+  const done = () => { L.ok = !!L.imgOk && (!L.wsrc || !!L.wd); if (L.ok) still(); };
+  L.img = new Image(); L.img.onload = () => { L.imgOk = true; done(); }; L.img.src = L.src;
+  if (L.wsrc) {  // 顔・首に近い前の髪ほど動かさない目印(タイルごとの0〜255)
+    const w = new Image();
+    w.onload = () => { const c = document.createElement('canvas'); c.width = w.width; c.height = w.height; const g = c.getContext('2d'); g.drawImage(w, 0, 0); L.wd = g.getImageData(0, 0, w.width, w.height).data; L.ww = w.width; done(); };
+    w.src = L.wsrc;
+  }
+}
 function preload() {
-  if (!ANIMATED.includes(baseFile().split('/').pop())) return;
-  LAYERS.forEach(L => { if (!L.img) { L.img = new Image(); L.img.onload = () => { L.ok = true; hairReady = LAYERS.every(l => l.ok) && !!weights; still(); }; L.img.src = L.src; } });
-  ['', ...SUFFIX.map(x => '_' + x)].forEach(x => ['', '_nh'].forEach(nh => {
+  const k = poseKey(), a = ANIM[k]; if (!a) return;
+  loadLayer(BACK); loadLayer(hairOf(k));
+  ['', ...a.v.map(x => '_' + x)].forEach(x => ['', '_nh'].forEach(nh => {
     const f = `${baseFile()}${nh}${x}.webp`; if (f in loaded || (!nh && !x)) return;
     loaded[f] = false; const im = new Image(); im.onload = () => { loaded[f] = true; still(); }; im.src = f;
   }));
 }
 let frame = '';
+/* 髪の絵の置き場所をポーズに合わせる(大きさが変わると中身は消える) */
+function fit(cv, L) {
+  if (cv.dataset.k === L.src) return;
+  cv.dataset.k = L.src; cv.width = L.w; cv.height = L.h;
+  Object.assign(cv.style, { left: L.x / 9 + '%', top: L.y / 9 + '%', width: L.w / 9 + '%', height: L.h / 9 + '%' });
+}
 /* 髪だけ別の絵にして、体は静止・髪はコードで揺らす(対応するポーズだけ) */
 function setChara(sel) {
   preload();
-  const img = $(sel + ' img'), base = baseFile();
-  const nh = ANIMATED.includes(base.split('/').pop()) && hairReady && loaded[`${base}_nh.webp`];
+  const img = $(sel + ' img'), base = baseFile(), k = poseKey();
+  const nh = !!ANIM[k] && hairReady(k) && loaded[`${base}_nh.webp`];
   const part = frame && loaded[`${base}${nh ? '_nh' : ''}_${frame}.webp`] ? '_' + frame : '';
   const f = `${base}${nh ? '_nh' : ''}${part}.webp`;
   if (img.getAttribute('src') !== f) img.src = f;
-  document.querySelectorAll(sel + ' canvas').forEach(c => c.hidden = !nh);
+  document.querySelectorAll(sel + ' canvas').forEach(c => { c.hidden = !nh; if (nh) fit(c, layerOf(c)); });
 }
 /* 髪のなびき: 髪の絵を小さなタイルに分け、根元から毛先へ波が伝わるようにずらす(さらさら) */
 const HAIR_AMP = 14;  // 揺れの大きさ(髪の絵のピクセル数)。大きいほどよく揺れる
 const TILE = { w: 8, h: 4 };
-let weights = null, wImg = new Image();
-wImg.onload = () => { const c = document.createElement('canvas'); c.width = wImg.width; c.height = wImg.height; const g = c.getContext('2d'); g.drawImage(wImg, 0, 0); weights = g.getImageData(0, 0, c.width, c.height).data; hairReady = LAYERS.every(l => l.ok); still(); };
-wImg.src = 'assets/chara/o1_1_hair_w.png';  // 顔・首に近い前の髪ほど動かさない目印
 function makeTiles(L) {
   const c = document.createElement('canvas'); c.width = L.w; c.height = L.h;
   const g = c.getContext('2d'); g.drawImage(L.img, 0, 0);
@@ -224,14 +244,14 @@ function makeTiles(L) {
   for (let y = 0; y < L.h; y += TILE.h) for (let x = 0; x < L.w; x += TILE.w) {
     let any = false;
     for (let yy = y; yy < Math.min(y + TILE.h, L.h) && !any; yy++) for (let xx = x; xx < Math.min(x + TILE.w, L.w); xx++) if (px[(yy * L.w + xx) * 4 + 3] > 3) { any = true; break; }
-    if (any) L.tiles.push([x, y, y / L.h, x / L.w, L.pin ? weights[((y >> 2) * wImg.width + (x >> 3)) * 4] / 255 : 1]);
+    if (any) L.tiles.push([x, y, y / L.h, x / L.w, L.wd ? L.wd[((y >> 2) * L.ww + (x >> 3)) * 4] / 255 : 1]);
   }
 }
 function drawHair(cv, t) {
-  const L = LAYERS.find(l => cv.classList.contains(l.cls));
-  if (!L || cv.hidden || !hairReady || !cv.offsetParent) return;
+  const L = layerOf(cv);
+  if (!L || cv.hidden || !L.ok || !cv.offsetParent) return;
   if (!L.tiles) makeTiles(L);
-  if (cv.width !== L.w) { cv.width = L.w; cv.height = L.h; }
+  fit(cv, L);
   const g = cv.getContext('2d'), amp = reduced.matches ? 0 : HAIR_AMP * L.amp;
   g.clearRect(0, 0, L.w, L.h);
   const gust = 0.7 + 0.3 * Math.sin(t / 3700);   // ときどき強く、ときどき弱く

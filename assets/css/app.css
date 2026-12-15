@@ -178,5 +178,5 @@ body.wide #sheet .btn{height:42px}
 body.wide #sheet label{margin:6px 0 2px}
 .cbox img{display:block;width:100%;height:100%;position:relative;z-index:1}
 .cbox canvas{position:absolute;pointer-events:none}
-.cbox canvas.hair{left:30.56%;top:20.89%;width:44.67%;height:41%;z-index:2}
-.cbox canvas.back{left:31.22%;top:12.11%;width:42.89%;height:49.11%;z-index:0}
+.cbox canvas.hair{z-index:2}
+.cbox canvas.back{z-index:0}
