@@ -206,9 +206,11 @@ function setChara(sel) {
   cv.hidden = !nh;
 }
 /* 髪のなびき: 髪の絵を小さなタイルに分け、根元から毛先へ波が伝わるようにずらす(さらさら) */
-const HAIR = { w: 402, h: 369 }, HAIR_AMP = 11;  // 揺れの大きさ(髪の絵のピクセル数)
+const HAIR = { w: 402, h: 369 }, HAIR_AMP = 14;  // 揺れの大きさ(髪の絵のピクセル数)
 const TILE = { w: 8, h: 4 };
-let tiles = [];
+let tiles = [], weights = null;
+const wImg = new Image(); wImg.onload = () => { const c = document.createElement('canvas'); c.width = wImg.width; c.height = wImg.height; const g = c.getContext('2d'); g.drawImage(wImg, 0, 0); weights = g.getImageData(0, 0, c.width, c.height).data; tiles = []; }; wImg.src = 'assets/chara/o1_1_hair_w.png';
+/* 顔・首に近い髪ほど動かさない(すき間から首の後ろが見えないように) */
 function makeTiles() {
   const c = document.createElement('canvas'); c.width = HAIR.w; c.height = HAIR.h;
   const g = c.getContext('2d'); g.drawImage(hairImg, 0, 0);
@@ -217,20 +219,21 @@ function makeTiles() {
   for (let y = 0; y < HAIR.h; y += TILE.h) for (let x = 0; x < HAIR.w; x += TILE.w) {
     let any = false;
     for (let yy = y; yy < Math.min(y + TILE.h, HAIR.h) && !any; yy++) for (let xx = x; xx < Math.min(x + TILE.w, HAIR.w); xx++) if (px[(yy * HAIR.w + xx) * 4 + 3] > 3) { any = true; break; }
-    if (any) tiles.push([x, y, y / HAIR.h, x / HAIR.w]);
+    if (any) tiles.push([x, y, y / HAIR.h, x / HAIR.w, weights[((y >> 2) * wImg.width + (x >> 3)) * 4] / 255]);
   }
 }
 function drawHair(cv, t) {
   if (cv.hidden || !hairReady || !cv.offsetParent) return;
+  if (!weights) return;
   if (!tiles.length) makeTiles();
   if (cv.width !== HAIR.w) { cv.width = HAIR.w; cv.height = HAIR.h; }
   const g = cv.getContext('2d'), amp = reduced.matches ? 0 : HAIR_AMP;
   g.clearRect(0, 0, HAIR.w, HAIR.h);
   const gust = 0.7 + 0.3 * Math.sin(t / 3700);   // ときどき強く、ときどき弱く
-  for (const [x, y, k, xn] of tiles) {
+  for (const [x, y, k, xn, free] of tiles) {
     const lag = k * 2.1 - xn * 1.3;                 // 根元から毛先へ、遅れて伝わる
     const wave = 0.68 * Math.sin(t / 760 - lag) + 0.32 * Math.sin(t / 330 - lag * 2.2 + 1);
-    const dx = amp * gust * Math.pow(k, 1.25) * wave;
+    const dx = amp * gust * free * Math.pow(k, 1.1) * wave;
     g.drawImage(hairImg, x, y, TILE.w + 1, TILE.h + 1, x + dx, y, TILE.w + 1, TILE.h + 1);
   }
 }
